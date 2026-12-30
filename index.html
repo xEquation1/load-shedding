@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>LOAD SHEDDING • 03:00</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #030506;
+      color: #e5e1d6;
+      font:
+        15px/1.5 Arial,
+        sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    canvas,
+    #veil,
+    #menu,
+    #hud,
+    #modal,
+    #grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #veil,
+    #grain,
+    #hud {
+      pointer-events: none;
+    }
+    #grain {
+      opacity: 0.078;
+      mix-blend-mode: screen;
+    }
+    #veil {
+      background: radial-gradient(ellipse, transparent 31%, #0006 70%, #000d);
+    }
+    #menu {
+      background: linear-gradient(
+        90deg,
+        #030505fa,
+        #040605c4 29%,
+        transparent 70%
+      );
+      display: flex;
+      align-items: center;
+      padding: 7vw;
+    }
+    #menu > div {
+      width: min(50vw, 81vh);
+    }
+    #title {
+      position: static;
+      height: auto;
+      width: 100%;
+      margin: 3vh 0 4vh;
+      display: block;
+    }
+    small,
+    #hud,
+    button,
+    label,
+    .meta,
+    input {
+      font:
+        bold 12px/1.6 "Courier New",
+        monospace;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    small,
+    .meta {
+      color: #bdbcb1;
+    }
+    .meta:before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #e63624;
+      margin-right: 12px;
+      box-shadow: 0 0 12px #ec281c;
+    }
+    button {
+      padding: 13px 19px;
+      background: #171919cc;
+      border: 1px solid #ffffff35;
+      color: inherit;
+      cursor: pointer;
+      margin: 5px 7px 5px 0;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: #fff;
+      color: white;
+      background: #4a2421;
+    }
+    button.primary {
+      color: #101010;
+      background: #e6dfce;
+      padding-inline: 26px;
+    }
+    button.primary:hover {
+      background: white;
+    }
+    #menu footer {
+      position: absolute;
+      bottom: 4vh;
+      left: 7vw;
+      right: 6vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #a9a698;
+    }
+    #modal {
+      display: grid;
+      place-items: center;
+      background: #020404b8;
+      backdrop-filter: blur(6px);
+      overflow: auto;
+    }
+    section {
+      background: linear-gradient(125deg, #191c1b, #0a0c0c);
+      border: 1px solid #ffffff24;
+      border-top: 2px solid #ca4434;
+      width: min(92vw, 550px);
+      padding: clamp(20px, 4vw, 42px);
+      box-shadow: 0 28px 90px black;
+    }
+    h2 {
+      font: bold 32px/1.1 Arial;
+      letter-spacing: -1px;
+      margin: 12px 0 22px;
+    }
+    p {
+      color: #c3c5bd;
+      margin: 14px 0 20px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0;
+      cursor: pointer;
+    }
+    input {
+      accent-color: #d74532;
+    }
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+    }
+    b {
+      color: #ef614b;
+    }
+    #hud {
+      font-weight: normal;
+      text-shadow: 0 2px 5px black;
+    }
+    #top {
+      position: absolute;
+      top: 4%;
+      left: 3%;
+      right: 3%;
+      display: flex;
+      justify-content: space-between;
+    }
+    #aim {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fffd;
+    }
+    #hint,
+    #sub,
+    #task {
+      position: absolute;
+      left: 50%;
+      text-align: center;
+      transform: translateX(-50%);
+      background: #050606ac;
+      padding: 5px 12px;
+    }
+    #hint {
+      top: 57%;
+      white-space: nowrap;
+    }
+    #sub {
+      bottom: 12%;
+      font: 18px/1.5 Georgia;
+      letter-spacing: 0.3px;
+      text-transform: none;
+      max-width: 610px;
+    }
+    #task {
+      bottom: 3%;
+    }
+    #sub:empty,
+    #hint:empty,
+    [hidden] {
+      display: none !important;
+    }
+    #slats {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        #020302 27%,
+        transparent 28% 45%,
+        #020302 46% 54%,
+        transparent 55% 71%,
+        #020302 72%
+      );
+    }
+    #pin {
+      letter-spacing: 10px;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    #pad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    #pad button {
+      margin: 2px;
+      padding: 9px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #ffffff24;
+      margin: 18px 0;
+    }
+    body {
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #modal {
+      padding: 10px max(12px, env(safe-area-inset-right)) 10px
+        max(12px, env(safe-area-inset-left));
+      align-items: safe center;
+    }
+    #panel {
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    #rotate,
+    #touch {
+      display: none;
+    }
+    @media (max-height: 600px) {
+      #menu {
+        padding: 1vh 7vw 8vh;
+      }
+      #menu > div {
+        width: min(55vw, max(293px, 80vh));
+      }
+      #title {
+        width: min(100%, 74vh);
+        margin: 2vh 0 3vh;
+      }
+      #menu footer {
+        bottom: max(2vh, env(safe-area-inset-bottom));
+      }
+      #menu small,
+      .meta,
+      small,
+      button,
+      label {
+        letter-spacing: 1px;
+        font-size: 11px;
+      }
+      #menu button,
+      button,
+      button.primary {
+        padding: 9px 16px;
+        min-height: 44px;
+      }
+      #panel {
+        padding: 15px 24px;
+        width: min(92vw, 620px);
+        font-size: 14px;
+        line-height: 1.35;
+      }
+      #panel h2 {
+        font-size: 23px;
+        margin: 6px 0 10px;
+      }
+      #panel p,
+      #panel hr {
+        margin: 9px 0;
+      }
+      #panel label {
+        margin: 6px 0;
+        min-height: 32px;
+      }
+      #panel[data-page="safe"]:has(#pin) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 18px;
+      }
+      #panel:has(#pin) :is(.meta, h2) {
+        grid-column: 1/-1;
+      }
+      #panel:has(#pin) p {
+        grid-column: 1;
+      }
+      #panel:has(#pin) hr {
+        display: none;
+      }
+      #panel #pin {
+        grid-column: 2;
+        grid-row: 3;
+        margin: 0;
+        text-align: center;
+        font-size: 20px;
+      }
+      #panel #pad {
+        grid-column: 2;
+        grid-row: 4/7;
+      }
+      #panel:has(#pin) > button {
+        grid-column: 1/-1;
+      }
+      #panel[data-page="notes"] {
+        font-size: 13px;
+      }
+    }
+    .touch #world,
+    .touch #touch {
+      touch-action: none;
+    }
+    .touch #hud {
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      --edge: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --base: max(14px, env(safe-area-inset-bottom));
+    }
+    .touch #touch {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: auto;
+    }
+    .touch #top {
+      top: 9px;
+      left: var(--edge);
+      right: var(--edge);
+      padding-right: 110px;
+    }
+    .touch #task {
+      bottom: var(--base);
+      width: max-content;
+      max-width: 48%;
+      padding: 4px;
+      line-height: 1.25;
+    }
+    .touch #sub {
+      top: 11%;
+      width: 56%;
+      bottom: auto;
+      font-size: clamp(13px, 3.6vh, 17px);
+      line-height: 1.24;
+      padding: 5px;
+    }
+    .touch #hint {
+      top: 55%;
+      font-weight: bold;
+      color: #ffe0b0;
+    }
+    #stick {
+      position: absolute;
+      bottom: var(--base);
+      left: var(--edge);
+      width: clamp(102px, 29vh, 138px);
+      aspect-ratio: 1;
+      border: 1px solid #fff5;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ddd1, #07070777);
+      display: grid;
+      place-items: center;
+    }
+    #stick i {
+      width: 43%;
+      height: 43%;
+      border: 1px solid #fff7;
+      border-radius: 50%;
+      background: #e2d9c348;
+      pointer-events: none;
+    }
+    #touch button {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      margin: 0;
+      border-radius: 13px;
+      min-width: 46px;
+      min-height: 44px;
+      font-size: 10px;
+      letter-spacing: 0.4px;
+      padding: 6px;
+      background: #080a0ac9;
+      border: 1px solid #fff5;
+      color: #eee9df;
+      touch-action: none;
+    }
+    #touch svg,
+    #rotate svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #touch button[aria-pressed="true"],
+    #touch button:active {
+      background: #633027ce;
+      border-color: #f6755e;
+      color: #ffdebf;
+    }
+    #touch #use {
+      background: #e5dbc9ed;
+      color: #100e0a;
+      width: 82px;
+      min-height: 60px;
+      right: var(--edge);
+      bottom: calc(var(--base) + 61px);
+    }
+    #touch #torch {
+      right: calc(var(--edge) + 89px);
+      bottom: calc(var(--base) + 61px);
+      width: 64px;
+      min-height: 60px;
+    }
+    #touch #throw {
+      right: var(--edge);
+      bottom: var(--base);
+      width: 73px;
+    }
+    #touch #duck {
+      right: calc(var(--edge) + 80px);
+      bottom: var(--base);
+      width: 73px;
+    }
+    #touch #sprint {
+      left: calc(var(--edge) + 20px);
+      bottom: calc(var(--base) + clamp(102px, 29vh, 138px) + 10px);
+      width: 66px;
+    }
+    #touch #journal,
+    #touch #pauseBtn {
+      top: 6px;
+      right: var(--edge);
+    }
+    #touch #journal {
+      right: calc(var(--edge) + 52px);
+    }
+    @media (max-width: 690px) {
+      .touch #top {
+        font-size: 10px;
+        letter-spacing: 0;
+      }
+      .touch #task,
+      .touch #hint {
+        max-width: 42%;
+        white-space: normal;
+      }
+      .touch #sub {
+        width: 61%;
+        top: 15%;
+      }
+      #menu small {
+        font-size: 9px;
+      }
+    }
+    @media (orientation: portrait) {
+      .touch #rotate {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background: radial-gradient(ellipse at center, #28100e, #070808 65%);
+        text-align: center;
+      }
+      #rotate svg {
+        width: 56px;
+        height: 56px;
+        color: #ed5844;
+        margin-bottom: 24px;
+      }
+      .touch #menu,
+      .touch #modal,
+      .touch #hud {
+        visibility: hidden;
+      }
+    }
+  </style>
+  <body>
+    <canvas id="world"></canvas>
+    <div id="slats" hidden></div>
+    <div id="veil"></div>
+    <div id="hud" hidden>
+      <div id="top"><span id="stats"></span><span id="power"></span></div>
+      <div id="touch">
+        <div id="stick"><i></i></div>
+      </div>
+      <div id="aim"></div>
+      <div id="hint"></div>
+      <div id="sub"></div>
+      <div id="task"></div>
+    </div>
+    <div id="menu">
+      <div>
+        <div class="meta">Johannesburg &nbsp; / &nbsp; 03:00 AM</div>
+        <canvas
+          id="title"
+          width="1440"
+          height="830"
+          aria-label="Load Shedding"
+        ></canvas>
+        <button class="primary" onclick="warning()">Play &nbsp; →</button
+        ><button onclick="settings()">Settings</button>
+        <footer>
+          <small>♬ &nbsp; Use headphones</small
+          ><small>Hillbrow &nbsp; • &nbsp; Flat 06</small>
+        </footer>
+      </div>
+    </div>
+    <div id="modal" hidden><section id="panel"></section></div>
+    <div id="rotate">
+      <svg viewBox="0 0 32 32">
+        <rect x="4" y="10" width="24" height="13" rx="2" />
+        <path d="M24 15v3 M6 5Q14 -2 24 5h-5 M26 27Q16 34 6 27h5" />
+      </svg>
+      <div class="meta">Load Shedding</div>
+      <h2>Rotate your phone</h2>
+      <small>Play in landscape</small>
+    </div>
+    <div id="grain"></div>
+    <script src="three.min.js"></script>
+    <script src="voice.js"></script>
+    <script src="flat.js"></script>
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+    <script src="touch.js"></script>
+  </body>
+</html>
